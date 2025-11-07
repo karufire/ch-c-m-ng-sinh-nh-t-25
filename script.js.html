@@ -1,0 +1,59 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const yesButton = document.getElementById('yes-btn');
+    const noButton = document.getElementById('no-btn');
+    const container = document.querySelector('.container');
+    const giftBoxSection = document.getElementById('gift-box-section');
+    const giftVideoSection = document.getElementById('gift-video-section');
+    
+    // Thêm các nút quay lại
+    const backGift1 = document.getElementById('back-gift1');
+    const backGift2 = document.getElementById('back-gift2');
+    const videoFrame = document.getElementById('video-frame'); // Lấy iframe
+    
+    // Biến để lưu đường dẫn video GỐC (không có autoplay)
+    let videoSrcBase = videoFrame ? videoFrame.src.replace(/([?&])autoplay=1/, '') : '';
+
+    // --- Hàm chung để Quay lại ---
+    function goBackToMain(currentSection) {
+        currentSection.classList.add('hidden'); // Ẩn phần quà hiện tại
+        container.classList.remove('hidden'); // Hiện lại giao diện ban đầu
+    }
+
+    // --- Xử lý Nút Quà 1 (Hiện hộp quà/pháo hoa) ---
+    yesButton.addEventListener('click', () => {
+        container.classList.add('hidden');
+        giftBoxSection.classList.remove('hidden');
+    });
+
+    // --- Xử lý Nút Quay lại từ Quà 1 ---
+    backGift1.addEventListener('click', () => {
+        goBackToMain(giftBoxSection);
+    });
+
+    // --- Xử lý Nút Quà 2 (Hiện video) ---
+    noButton.addEventListener('click', (e) => {
+        e.preventDefault(); 
+        container.classList.add('hidden');
+        
+        if (giftVideoSection && videoFrame) {
+            giftVideoSection.classList.remove('hidden');
+            
+            // CHẠY VIDEO: Thêm tham số autoplay vào link gốc
+            let src = videoSrcBase;
+            if (src.indexOf('autoplay') === -1) {
+                src += (src.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1';
+            }
+            videoFrame.src = src;
+        }
+    });
+
+    // --- Xử lý Nút Quay lại từ Quà 2 ---
+    backGift2.addEventListener('click', () => {
+        goBackToMain(giftVideoSection);
+        
+        // DỪNG VIDEO: Đặt lại src về link gốc (không có autoplay)
+        if (videoFrame) {
+            videoFrame.src = videoSrcBase; 
+        }
+    });
+});
